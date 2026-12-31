@@ -1,17 +1,47 @@
-# IRSatDeblur
+![IRSatDeblur — satellite shortwave infrared image deblurring. Scene 02 with synthetic severe blur on the left and the reference on the right.](preview/cover.png)
 
-[中文说明](README.zh-CN.md) · [Download](#download) · [Data sources](#data-sources) · [Experiments](#experiments) · [Paper](#paper)
+<p align="center">
+  <a href="README.zh-CN.md"><b>中文说明</b></a> &nbsp; · &nbsp;
+  <a href="https://huggingface.co/datasets/Why0369/IRSatDeblur"><b>Hugging Face</b></a> &nbsp; · &nbsp;
+  <a href="https://pan.baidu.com/s/1QmPmqv3NMhMh-GytF36dwQ?pwd=vpit"><b>Baidu Netdisk</b></a> <code>vpit</code> &nbsp; · &nbsp;
+  <a href="#download">Download</a> &nbsp; · &nbsp;
+  <a href="#splits">Splits</a> &nbsp; · &nbsp;
+  <a href="#data-sources">Sources</a> &nbsp; · &nbsp;
+  <a href="#paper">Paper</a>
+</p>
 
-**IRSatDeblur** is a paired dataset for **single-image blind motion deblurring** of satellite shortwave infrared (SWIR) images. It contains **12,288 blurry–reference pairs** from **48 scenes**. Each reference has four blurred versions, so researchers can compare how well a model recovers the same structures as blur becomes more severe.
+**IRSatDeblur** pairs 3,072 satellite shortwave infrared (SWIR) reference frames with 12,288 synthetically blurred images. Each frame has four blur levels, so you can compare how a model restores the same features as motion blur increases. The training, validation and test sets contain 32, 8 and 8 distinct scenes, respectively.
+
+## Image preview
+
+Follow the ridges in Scene 60 or the circular patterns in Scene 02 from left to right. Each row shows the same **192 × 168 pixel region** of a training frame at its original grayscale values.
+
+![Four aligned training examples from scenes 60, 02, 14 and 57. Each reference is followed by mild, medium, heavy and severe synthetic motion blur.](preview/matrix.png)
+
+**Try the samples offline.** Select **Code → Download ZIP** on GitHub, extract the repository and open `preview/index.html` in your browser. Drag the divider to compare the input with its reference, switch blur levels or inspect the full frame. The [sample list](preview/pairs.csv) contains 16 pairs.
+
+<details>
+<summary><b>Open the 20 original PNGs at 1024 × 1024</b></summary>
+
+| Scene / frame | Reference | Mild | Medium | Heavy | Severe |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| `000060_000271` | [PNG](preview/train/sharp/000060_000271.png) | [b01](preview/train/blur/000060_000271_b01.png) | [b02](preview/train/blur/000060_000271_b02.png) | [b03](preview/train/blur/000060_000271_b03.png) | [b04](preview/train/blur/000060_000271_b04.png) |
+| `000002_000199` | [PNG](preview/train/sharp/000002_000199.png) | [b01](preview/train/blur/000002_000199_b01.png) | [b02](preview/train/blur/000002_000199_b02.png) | [b03](preview/train/blur/000002_000199_b03.png) | [b04](preview/train/blur/000002_000199_b04.png) |
+| `000014_000239` | [PNG](preview/train/sharp/000014_000239.png) | [b01](preview/train/blur/000014_000239_b01.png) | [b02](preview/train/blur/000014_000239_b02.png) | [b03](preview/train/blur/000014_000239_b03.png) | [b04](preview/train/blur/000014_000239_b04.png) |
+| `000057_000080` | [PNG](preview/train/sharp/000057_000080.png) | [b01](preview/train/blur/000057_000080_b01.png) | [b02](preview/train/blur/000057_000080_b02.png) | [b03](preview/train/blur/000057_000080_b03.png) | [b04](preview/train/blur/000057_000080_b04.png) |
+
+</details>
 
 ## Download
+
+**Full dataset · 5.38 GB.** Choose either mirror to download all three splits.
 
 | Archive | Download | Extraction code | Size |
 |:---|:---|:---:|---:|
 | `IRSatDeblur.zip` | **[Hugging Face](https://huggingface.co/datasets/Why0369/IRSatDeblur/resolve/main/IRSatDeblur.zip?download=true)** | — | 5.38 GB |
 | `IRSatDeblur.zip` | **[Baidu Netdisk](https://pan.baidu.com/s/1QmPmqv3NMhMh-GytF36dwQ?pwd=vpit)** | **`vpit`** | 5.38 GB |
 
-The archive contains the images for all three splits. Both links provide the same file. The [Hugging Face dataset page](https://huggingface.co/datasets/Why0369/IRSatDeblur) also lists the image pairs. GitHub's **Download ZIP** contains only the documentation, pair lists and checksum.
+The GitHub ZIP contains only the preview images, viewer, documentation, pair lists and checksum. The [Hugging Face dataset page](https://huggingface.co/datasets/Why0369/IRSatDeblur) also lists the image pairs.
 
 1. Check the downloaded file against [SHA256SUMS](SHA256SUMS). The expected file size is **5,382,412,657 bytes**.
 2. Extract the archive into an empty folder named `IRSatDeblur`. Its top-level directories are `train`, `val` and `test`.
@@ -51,17 +81,18 @@ IRSatDeblur/
 The example shows one training frame. The first two fields identify the scene and frame. The suffix identifies blur severity, from `b01` (mild) through `b02` (medium) and `b03` (heavy) to `b04` (severe). All four inputs share one reference. Each CSV has two columns, `blur` and `sharp`, with paths relative to the extracted dataset root.
 
 <details>
-<summary>Read the first test pair in Python</summary>
+<summary>Read a sample or a full test pair in Python</summary>
 
-Run from the repository root with [Pillow](https://pillow.readthedocs.io/) installed. Set `root` to the directory containing `train`, `val` and `test`.
+Run from the repository root with [Pillow](https://pillow.readthedocs.io/) installed. The example reads a training sample from this repository. To use the test set, point `root` to the extracted dataset and set `manifest` to `Path("splits/test.csv")`.
 
 ```python
 import csv
 from pathlib import Path
 from PIL import Image
 
-root = Path("/path/to/IRSatDeblur")
-with Path("splits/test.csv").open(encoding="utf-8", newline="") as f:
+root = Path("preview")
+manifest = root / "pairs.csv"
+with manifest.open(encoding="utf-8", newline="") as f:
     pair = next(csv.DictReader(f))
 
 with Image.open(root / pair["blur"]) as blurred, Image.open(root / pair["sharp"]) as reference:

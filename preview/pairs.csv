@@ -1,0 +1,17 @@
+blur,sharp
+train/blur/000060_000271_b01.png,train/sharp/000060_000271.png
+train/blur/000060_000271_b02.png,train/sharp/000060_000271.png
+train/blur/000060_000271_b03.png,train/sharp/000060_000271.png
+train/blur/000060_000271_b04.png,train/sharp/000060_000271.png
+train/blur/000002_000199_b01.png,train/sharp/000002_000199.png
+train/blur/000002_000199_b02.png,train/sharp/000002_000199.png
+train/blur/000002_000199_b03.png,train/sharp/000002_000199.png
+train/blur/000002_000199_b04.png,train/sharp/000002_000199.png
+train/blur/000014_000239_b01.png,train/sharp/000014_000239.png
+train/blur/000014_000239_b02.png,train/sharp/000014_000239.png
+train/blur/000014_000239_b03.png,train/sharp/000014_000239.png
+train/blur/000014_000239_b04.png,train/sharp/000014_000239.png
+train/blur/000057_000080_b01.png,train/sharp/000057_000080.png
+train/blur/000057_000080_b02.png,train/sharp/000057_000080.png
+train/blur/000057_000080_b03.png,train/sharp/000057_000080.png
+train/blur/000057_000080_b04.png,train/sharp/000057_000080.png

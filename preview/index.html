@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IRSatDeblur · Image comparison</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--a:#8beddb;--muted:#adcad3;--stroke:#305161}
+body{margin:0;color:#eef5f9;background:#061824;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:clamp(16px,4vw,52px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;padding-bottom:22px;border-bottom:1px solid var(--stroke)}
+h1{font-weight:700;font-size:clamp(27px,4vw,42px);line-height:1.15;letter-spacing:-1.5px;margin:0}
+em,a{color:var(--a);font-style:normal}
+a{text-underline-offset:.25em}
+small{font-size:14px;color:var(--muted)}
+article{display:grid;grid-template-columns:minmax(0, 1fr) minmax(260px,31%);gap:clamp(18px,3vw,36px);margin-top:26px}
+figure{margin:0}
+#image{width:100%;position:relative;aspect-ratio:1;background:#091219;overflow:hidden;--cut:50%;isolation:isolate}
+.layer{overflow:hidden;position:absolute;inset:0}
+#left{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#image img{position:absolute;max-width:none;width:100%;user-select:none;pointer-events:none}
+#image::after{content:"";position:absolute;left:var(--cut);height:100%;border-left:2px solid var(--a);top:0;pointer-events:none}
+#handle{position:absolute;left:var(--cut);top:50%;transform:translate(-50%,-50%);border-radius:50%;background:var(--a);color:#061824;line-height:36px;font-size:22px;text-align:center;width:36px;z-index:1;pointer-events:none}
+input{cursor:ew-resize;position:absolute;width:100%;height:100%;opacity:0;z-index:2;inset:0;margin:0;touch-action:none;appearance:none}
+input::-webkit-slider-thumb{appearance:none;width:1px;height:100vh}
+input::-moz-range-thumb{width:1px;height:100vh}
+#image:focus-within{outline:2px solid white;outline-offset:3px}
+figcaption,.readout{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;font-size:14px}
+h2{font-size:20px;margin:0 0 7px}
+p{margin:0 0 22px;color:var(--muted)}
+fieldset{border:0;padding:0;margin:0 0 22px}
+legend{padding:0;margin-bottom:9px;color:var(--muted);font-size:14px}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{border:1px solid var(--stroke);background:#0c2737;color:#eff9fa;border-radius:5px;font:inherit;cursor:pointer;padding:8px 4px}
+button:hover{border-color:var(--a)}
+button[aria-pressed=true]{background:var(--a);color:#061824;font-weight:600;border-color:var(--a)}
+code{color:#deedf2;font-size:14px}
+aside>small{display:block;line-height:1.8}
+@media(max-width:760px){article{grid-template-columns:1fr;margin-top:16px;gap:10px}aside{display:grid;gap:12px}header{padding-bottom:16px}header small{font-size:12px;text-align:right}aside h2,aside p{display:none}fieldset{margin-bottom:0}#scene{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body><main>
+<header><h1>IRSat<em>Deblur</em></h1><small>Satellite SWIR · Training samples</small></header>
+<article>
+<figure>
+<div id="image">
+<div class="layer"><img id="ref" alt="Reference frame"></div>
+<div class="layer" id="left"><img id="blur" alt="Synthetically blurred input"></div>
+<span id="handle" aria-hidden="true">↔</span>
+<input type="range" min="0" max="100" value="50" aria-label="Blurred image coverage">
+</div>
+<figcaption><a id="srcBlur">Blurred input</a><a id="srcRef">Reference</a></figcaption>
+</figure>
+<aside>
+<div><h2>Compare a pair</h2>
+<p>Drag the divider or use the arrow keys to compare both images at the same location. Open either PNG below the viewer for the original pixels.</p></div>
+<fieldset><legend>Scene</legend><div id="scene" class="buttons"></div></fieldset>
+<fieldset><legend>Blur level</legend><div id="level" class="buttons"></div></fieldset>
+<fieldset><legend>Field of view</legend><div id="view" class="buttons"></div></fieldset>
+<small aria-live="polite" id="meta"></small>
+</aside>
+</article></main>
+<script>
+const frames = [{"key": "000060_000271", "x": 29, "y": 793}, {"key": "000002_000199", "x": 558, "y": 303}, {"key": "000014_000239", "x": 451, "y": 690}, {"key": "000057_000080", "x": 310, "y": 751}]
+const $ = id => document.getElementById(id)
+const levels = ['Mild','Medium','Heavy','Severe']
+const selection = { scene:0, level:3, view:0 }
+function controls(id,options){
+  options.forEach((label,index)=>{
+    const button = document.createElement('button')
+    button.textContent = label
+    button.onclick = () => {selection[id]=index; refresh()}
+    $(id).appendChild(button)
+  })
+}
+function refresh(){
+  const {key,x,y}=frames[selection.scene]
+  const tag='b0'+(selection.level+1)
+  const zoom=selection.view===0
+  const cx=Math.max(0,Math.min(768,x-32)),cy=Math.max(0,Math.min(768,y-44))
+  $('srcBlur').href=$('blur').src='train/blur/'+key+'_'+tag+'.png'
+  $('srcRef').href=$('ref').src='train/sharp/'+key+'.png'
+  $('srcBlur').textContent=levels[selection.level]+' blur · '+tag
+  for(const img of document.images){
+    img.style.width=zoom?100*1024/256+'%':'100%'
+    img.style.left=zoom?-100*cx/256+'%':'0'
+    img.style.top=zoom?-100*cy/256+'%':'0'
+  }
+  for(const id in selection)Array.from($(id).children).forEach((btn,i)=>btn.setAttribute('aria-pressed',i===selection[id]))
+  $('meta').textContent=key+'  /  '+(zoom?'256 × 256 px crop':'1024 × 1024 px frame')
+}
+controls('scene',frames.map(row=>row.key.slice(4,6)))
+controls('level',levels)
+controls('view',['Detail','Full frame'])
+const slider=document.querySelector('input')
+slider.oninput=()=>{$('image').style.setProperty('--cut',slider.value+'%')}
+refresh()
+</script>
+</body></html>

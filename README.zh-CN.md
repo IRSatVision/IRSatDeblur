@@ -1,17 +1,47 @@
-# IRSatDeblur
+![IRSatDeblur 卫星短波红外图像去模糊数据集。场景 02 左侧为极重度合成模糊图，右侧为参考图。](preview/cover.png)
 
-[English](README.md) · [下载](#下载) · [数据来源](#数据来源) · [适用实验](#适用实验) · [相关论文](#相关论文)
+<p align="center">
+  <a href="README.md"><b>English</b></a> &nbsp; · &nbsp;
+  <a href="https://huggingface.co/datasets/Why0369/IRSatDeblur"><b>Hugging Face</b></a> &nbsp; · &nbsp;
+  <a href="https://pan.baidu.com/s/1QmPmqv3NMhMh-GytF36dwQ?pwd=vpit"><b>百度网盘</b></a> <code>vpit</code> &nbsp; · &nbsp;
+  <a href="#下载">下载</a> &nbsp; · &nbsp;
+  <a href="#数据划分">数据划分</a> &nbsp; · &nbsp;
+  <a href="#数据来源">数据来源</a> &nbsp; · &nbsp;
+  <a href="#相关论文">相关论文</a>
+</p>
 
-**IRSatDeblur** 面向卫星短波红外图像的单幅盲运动去模糊研究。数据集覆盖 **48 个场景**，包含 **3,072 张参考图像和 12,288 张合成模糊图像**。每张参考图对应四档模糊程度，便于在相同场景、相同位置观察模型对弱对比度边缘和细小纹理的恢复能力。
+**IRSatDeblur** 面向卫星短波红外图像的单幅盲运动去模糊研究。数据集包含 **3,072 张参考帧和 12,288 张合成模糊图**。每张参考帧对应四档模糊，便于比较模型在不同模糊程度下对同一处细节的恢复能力。训练、验证和测试分别使用 32、8 和 8 个场景，三个集合之间没有场景重叠。
+
+## 样图预览
+
+从左向右观察场景 60 的山脊和场景 02 的圆形纹理，可以看到模糊加重时边缘和细节的变化。每行展示同一张训练图像中 **192 × 168 像素**的相同区域，保留原始灰度。
+
+![训练集场景 60、02、14、57 的局部对比。从左到右依次为参考图、轻度、中度、重度和极重度合成运动模糊图。](preview/matrix.png)
+
+**离线拖动对比。** 在 GitHub 点击 **Code → Download ZIP**，解压后用浏览器打开 `preview/index.html`。拖动分界线即可对比模糊图和参考图，也可切换模糊等级、查看整图。[样例配对清单](preview/pairs.csv) 共包含 16 对图像。
+
+<details>
+<summary><b>展开查看 20 张 1024 × 1024 原始 PNG</b></summary>
+
+| 场景与帧号 | 参考图 | 轻度 | 中度 | 重度 | 极重度 |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| `000060_000271` | [PNG](preview/train/sharp/000060_000271.png) | [b01](preview/train/blur/000060_000271_b01.png) | [b02](preview/train/blur/000060_000271_b02.png) | [b03](preview/train/blur/000060_000271_b03.png) | [b04](preview/train/blur/000060_000271_b04.png) |
+| `000002_000199` | [PNG](preview/train/sharp/000002_000199.png) | [b01](preview/train/blur/000002_000199_b01.png) | [b02](preview/train/blur/000002_000199_b02.png) | [b03](preview/train/blur/000002_000199_b03.png) | [b04](preview/train/blur/000002_000199_b04.png) |
+| `000014_000239` | [PNG](preview/train/sharp/000014_000239.png) | [b01](preview/train/blur/000014_000239_b01.png) | [b02](preview/train/blur/000014_000239_b02.png) | [b03](preview/train/blur/000014_000239_b03.png) | [b04](preview/train/blur/000014_000239_b04.png) |
+| `000057_000080` | [PNG](preview/train/sharp/000057_000080.png) | [b01](preview/train/blur/000057_000080_b01.png) | [b02](preview/train/blur/000057_000080_b02.png) | [b03](preview/train/blur/000057_000080_b03.png) | [b04](preview/train/blur/000057_000080_b04.png) |
+
+</details>
 
 ## 下载
+
+**完整数据集 · 5.38 GB**，任选一个入口即可下载训练集、验证集和测试集。
 
 | 文件 | 下载入口 | 提取码 | 大小 |
 |:---|:---|:---:|---:|
 | `IRSatDeblur.zip` | **[Hugging Face](https://huggingface.co/datasets/Why0369/IRSatDeblur/resolve/main/IRSatDeblur.zip?download=true)** | — | 5.38 GB |
 | `IRSatDeblur.zip` | **[百度网盘下载](https://pan.baidu.com/s/1QmPmqv3NMhMh-GytF36dwQ?pwd=vpit)** | **`vpit`** | 5.38 GB |
 
-训练集、验证集和测试集都在同一个压缩包内。上方两个入口提供相同的文件，任选其一即可。也可在 [Hugging Face 数据集主页](https://huggingface.co/datasets/Why0369/IRSatDeblur) 查看配对清单。GitHub 的 **Download ZIP** 仅包含说明文档、配对清单和校验值。
+也可在 [Hugging Face 数据集主页](https://huggingface.co/datasets/Why0369/IRSatDeblur) 查看配对清单。GitHub 的 **Download ZIP** 仅包含预览样图、离线对比页、说明文档、配对清单和校验值。
 
 1. 下载后可核对 [SHA256SUMS](SHA256SUMS) 中的 SHA-256 校验值。完整文件大小为 5,382,412,657 字节。
 2. 新建 `IRSatDeblur` 文件夹并将压缩包解压至其中，解压后可直接看到 `train`、`val`、`test` 三个目录。

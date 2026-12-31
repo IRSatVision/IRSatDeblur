@@ -126,7 +126,7 @@ For comparison with the FDGNet study, evaluate all 2,048 test pairs at full reso
 
 ## Paper
 
-**FDGNet: Fine-detail-guided gating for blind motion deblurring of satellite shortwave infrared images**
+**FDGNet: Fine-detail-guided gating for blind motion deblurring of satellite infrared images**
 
 Manuscript in preparation. The arXiv link and citation will be added here when the preprint is public.
 

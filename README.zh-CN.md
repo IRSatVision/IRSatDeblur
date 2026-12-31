@@ -103,7 +103,7 @@ IRSatDeblur/
 
 ## 相关论文
 
-**FDGNet: Fine-detail-guided gating for blind motion deblurring of satellite shortwave infrared images**
+**FDGNet: Fine-detail-guided gating for blind motion deblurring of satellite infrared images**
 
 论文正在准备中。预印本公开后，将在此补充 arXiv 链接及引用信息。
 
